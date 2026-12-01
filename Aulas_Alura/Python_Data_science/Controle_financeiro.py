@@ -8,6 +8,7 @@ def limpar_terminal():
     else:
         subprocess.run(['clear'])
 
+limpar_terminal()
 print('---- Bem vindo ao Controle Financeiro! ----\n')
 nome = input('Digite o seu nome: ')
 while nome.isalpha() == False:
@@ -24,8 +25,22 @@ def menu():
     print(f'Saldo Atual: R$ {saldo - soma_gastos:.2f}\n')
     print('1 - Adicionar saldo\n2 - Adicionar gastos\n3 - Verificar gastos\n4 - Verificar resumo do mês\n5 - Encerrar programa\n')
 
+def gastos():
+    for i, j in enumerate(lista_gastos, start=1):
+        for chave, valor in j.items():
+            print(f'{i} - {chave}: R$ {valor}')
+
+def verificar_erro():
+    limpar_terminal()
+    print(f'{'-' * 24}\nDigite uma opcão válida!\n{'-' * 24}')
+    time.sleep(1)
+    limpar_terminal()
+    print('---- Lista de gastos ----\n')
+    gastos()
+
 def adicionar_saldo(saldo):
     limpar_terminal()
+    print('---- Adicionar saldo ----\n')
     adicionar = input('Digite quanto gostaria de adicionar à conta (0 para retornar): ')
     while type(adicionar) != float or adicionar <= 0:
         try:
@@ -44,7 +59,7 @@ def adicionar_saldo(saldo):
         except ValueError:
             limpar_terminal()
             print('Digite um valor válido!')
-            print('--------------------------------------------------------------\n')
+            print(f'{'-' * 24}\n')
             adicionar = input('Digite quanto gostaria de adicionar à conta: ')
     limpar_terminal()
     saldo += adicionar
@@ -55,9 +70,9 @@ def adicionar_saldo(saldo):
 
 def adicionar_gastos(soma_gastos, saldo):
     limpar_terminal()
-    print('---- Sessão de gastos ----\n')
     continuar = 1
     while continuar != 0:
+        print('---- Sessão de gastos ----\n')
         gasto = input('Digite o nome do gasto: ')
         while gasto == '':
             limpar_terminal()
@@ -67,16 +82,17 @@ def adicionar_gastos(soma_gastos, saldo):
         valor = input('Digite o preço do gasto: ')
         while type(valor) != float:
             try:
+                valor = valor.replace(',','.')
                 valor = float(valor)
             except ValueError:
                 limpar_terminal()
                 print('Digite um valor válido!')
-                print('--------------------------------------------------------------\n')
+                print(f'{'-' * 24}\n')
                 valor = input('Digite o preço do gasto: ')
         if valor < 0:
             limpar_terminal()
             print('\nHmm, parece que o valor digitado não se enquadra como gasto.')
-            print('--------------------------------------------------------------\n')
+            print(f'{'-' * 24}\n')
             print('Caso queira adicionar saldo, digite 2.')
             print('Caso tenha digitado o sinal de menos por acidente, digite 1.')
             print('Caso não tenha sido um acidente, digite 0 para voltar ao menu.\n')
@@ -85,7 +101,7 @@ def adicionar_gastos(soma_gastos, saldo):
             while escolha not in ('1', '0', '2'):
                 limpar_terminal()
                 print('\nDigite uma opção válida!')
-                print('--------------------------------------------------------------\n')
+                print(f'{'-' * 24}\n')
                 print('Caso queira adicionar saldo, digite 2.')
                 print('Caso tenha digitado o sinal de menos por acidente, digite 1.')
                 print('Caso não tenha sido um acidente, digite 0 para voltar ao menu.\n')
@@ -95,7 +111,7 @@ def adicionar_gastos(soma_gastos, saldo):
                 limpar_terminal()
                 valor = valor * -1
                 soma_gastos += valor
-                lista_gastos.append({gasto.capitalize(): f'R$ {valor:.2f}'})
+                lista_gastos.append({gasto.capitalize(): valor})
                 print(f'Gasto {gasto.capitalize()} (R$ {valor:.2f}) adicionado com sucesso!')
             elif escolha == '2':
                 limpar_terminal()
@@ -111,27 +127,64 @@ def adicionar_gastos(soma_gastos, saldo):
             limpar_terminal()
             print(f'Gasto {gasto.capitalize()} (R$ {valor:.2f}) adicionado com sucesso!')
             soma_gastos += valor
-            lista_gastos.append({gasto.capitalize(): (f'R$ {valor:.2f}')})
-        escolha = input('\n1 - Adicionar novo valor\n0 - Encerrar\n')
+            lista_gastos.append({gasto.capitalize(): valor})
+        print('\n1 - Adicionar novo valor\n0 - Encerrar')
+        escolha = input('\nDigite sua escolha: ')
         limpar_terminal()
         while escolha not in ('1','0'):
             limpar_terminal()
             print('\nDigite uma opção válida!')
-            print('--------------------------------------------------------------\n')
-            escolha = input('\n1 - Adicionar novo valor\n0 - Encerrar\n')
+            print(f'{'-' * 24}\n')
+            print('\n1 - Adicionar novo valor\n0 - Encerrar')
+            escolha = input('\nDigite sua escolha: ')
+            limpar_terminal()
         if escolha == '0':
             break
     return soma_gastos, saldo
 
-def verificar_gastos():
+def verificar_gastos(soma_gastos):
     limpar_terminal()
     print('---- Gastos do mês ----\n')
     if lista_gastos == []:
         print('Nenhum gasto foi registrado nesse mês ainda, uhul!')
-    for i, j in enumerate(lista_gastos, start=1):
-        for chave, valor in j.items():
-            print(f'{i} - {chave}: {valor}')
-    input('\nPressione qualquer tecla para retornar.')
+        input('\nDigite qualquer tecla para retornar: ')
+    else:
+        gastos()
+        print('\nPressione 1 caso queira remover algum gasto\nPressione 0 para retornar')
+        opcao = input('\nDigite a sua escolha: ')
+
+        while opcao not in ('1','0'):
+            limpar_terminal()
+            print(f'{'-' * 24}\nDigite uma opção válida!\n{'-' * 24}')
+            time.sleep(1)
+            limpar_terminal()
+            print('---- Gastos do mês ----\n')
+            gastos()
+            print('\nPressione 1 caso queira remover algum gasto\nPressione 0 para retornar')
+            opcao = input('\nDigite a sua escolha: ')
+
+        if opcao == '1':
+            limpar_terminal()
+            print('---- Lista de gastos ----\n')
+            gastos()
+            while True:
+                try:
+                    remover = input('\nDigite o número correspondente ao gasto que queira remover: ')
+                    remover = int(remover)
+                    if remover <= 0:
+                        raise ValueError
+                    remover -= 1
+                    for valor in lista_gastos[remover].values():
+                        preco = valor
+                    break
+                except (ValueError, IndexError):
+                    verificar_erro()
+            soma_gastos -= preco
+            lista_gastos.pop(remover)
+            limpar_terminal()
+            print(f'{'-' * 24}\nGasto removido com sucesso!\n{'-' * 24}')
+            time.sleep(1.5)
+    return soma_gastos
 
 def resumo_do_mes():
     limpar_terminal()
@@ -139,10 +192,12 @@ def resumo_do_mes():
     print(f'Saldo total: R$ {saldo:.2f}')
     print(f'Gastos totais: R$ {soma_gastos:.2f}')
     if (saldo - soma_gastos) >= 0:
-        print(f'Saldo restante: R$ {saldo - soma_gastos:.2f}')
+        texto = f'\nSaldo restante: R$ {saldo - soma_gastos:.2f}'
     else:
-        print(f'Você deve R$ {(saldo - soma_gastos) * -1:.2f}')
-    opcao = input('Pressione qualquer tecla para retornar.')
+        texto = f'\nVocê deve R$ {(saldo - soma_gastos) * -1:.2f}'
+    print(f'\n{'-' * len(texto)}')
+    print(texto)
+    opcao = input('\nPressione qualquer tecla para retornar.')
 
 try:
     while opcao != 5:
@@ -152,9 +207,11 @@ try:
         opcao = input('Digite a opção desejada: ')
         while opcao not in ('1','2','3','4','5'):
             limpar_terminal()
+            print(f'{'-' * 24}\nDigite uma opção válida!\n{'-' * 24}')
+            time.sleep(1)
+            limpar_terminal()
             print(f'\nOlá {nome}, o que faremos hoje?\n')
             menu()
-            print('Digite uma opção válida!\n')
             opcao = input('Digite a opção desejada: ')
         opcao = int(opcao)
         
@@ -165,11 +222,11 @@ try:
             soma_gastos, saldo = adicionar_gastos(soma_gastos, saldo)
                     
         elif opcao == 3:
-            verificar_gastos()
+            soma_gastos = verificar_gastos(soma_gastos)
         elif opcao == 4:
             resumo_do_mes()
 except Exception as e:
-    print(type(e),f'Erro {e}')
+    print(type(e),f'Erro: {e}')
     
 finally:
     print('Programa finalizado, até a próxima!')
